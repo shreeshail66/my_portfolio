@@ -1,0 +1,404 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-void: #000000;
+  --color-obsidian: #05020c;
+  --color-graphite: #0b0518;
+  --color-slate-surface: #120826;
+  --color-hairline: #2d1457;
+  --color-violet-accent: #7c3aed;
+  --color-violet-bright: #a855f7;
+  --color-lavender-soft: #e9d5ff;
+  --color-lavender-mid: #c4b5fd;
+  --color-chalk: #f5f3ff;
+  --color-muted: #b8aad1;
+}
+
+@layer base {
+  html {
+    background-color: #000000;
+    color: #f5f3ff;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #000000;
+    color: #f5f3ff;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background-color: rgba(139, 92, 246, 0.35);
+    color: #f5f3ff;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle purple scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030108;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2d1457;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6d28d9;
+}
+
+/* 3D kinetic skill cylinder marquee animations for preloader */
+@keyframes preloader-marquee-left {
+  0% {
+    transform: translate3d(0%, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes preloader-marquee-right {
+  0% {
+    transform: translate3d(-50%, 0, 0);
+  }
+  100% {
+    transform: translate3d(0%, 0, 0);
+  }
+}
+
+.animate-marquee-left {
+  animation: preloader-marquee-left var(--marquee-duration, 18s) linear infinite;
+}
+
+.animate-marquee-right {
+  animation: preloader-marquee-right var(--marquee-duration, 18s) linear infinite;
+}
+
+.preloader-cylinder-stage {
+  perspective: 1100px;
+  perspective-origin: 50% 50%;
+}
+
+.preloader-cylinder-drum {
+  transform-style: preserve-3d;
+  transition: opacity 950ms cubic-bezier(0.37, 0, 0.63, 1);
+  will-change: opacity;
+}
+
+/* 1) Solid borderless black capsule portal that scales smoothly to fill the viewport (no thick border artifacts) */
+.preloader-pill-portal {
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center center;
+  transition: transform 2500ms cubic-bezier(0.37, 0, 0.63, 1);
+  will-change: transform;
+}
+
+.preloader-pill-portal--exit {
+  transform: translate3d(0, 0, 0) scale(20);
+}
+
+/* 2) Purple rim + ambient shadow layer that gently scales & dissolves early so edges stay razor clean */
+.preloader-pill-wrap {
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center center;
+  opacity: 1;
+  transition: transform 950ms cubic-bezier(0.37, 0, 0.63, 1),
+    opacity 750ms cubic-bezier(0.37, 0, 0.63, 1);
+  will-change: transform, opacity;
+}
+
+.preloader-pill-wrap--exit {
+  transform: translate3d(0, 0, 0) scale(2.4);
+  opacity: 0;
+}
+
+.preloader-pill-halo {
+  transform: translate3d(0, 0, 0) scale(1);
+  transform-origin: center center;
+  opacity: 0.78;
+  transition: transform 1400ms cubic-bezier(0.37, 0, 0.63, 1),
+    opacity 1000ms cubic-bezier(0.37, 0, 0.63, 1);
+  will-change: transform, opacity;
+}
+
+.preloader-pill-halo--exit {
+  transform: translate3d(0, 0, 0) scale(8);
+  opacity: 0;
+}
+
+.preloader-pill-content {
+  opacity: 1;
+  transition: opacity 480ms cubic-bezier(0.37, 0, 0.63, 1);
+  will-change: opacity;
+}
+
+.preloader-pill-content--exit {
+  opacity: 0;
+}
+
+/* Subtle pulsing block cursor inside the LOADING / WELCOME pill matching the reference video */
+@keyframes pill-cursor-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.pill-cursor-blink {
+  animation: pill-cursor-blink 950ms ease-in-out infinite;
+}
+
+/* 3) After portal expands over the viewport (~1.15s), dissolve overlay smoothly to finish right at 2.5s */
+.preloader-overlay-fade {
+  opacity: 1;
+  transition: opacity 1350ms cubic-bezier(0.37, 0, 0.63, 1) 1150ms;
+  will-change: opacity;
+}
+
+.preloader-overlay-fade--exit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Portfolio fades in smoothly right as the 2.5s portal begins opening */
+.portfolio-stage-reveal {
+  opacity: 0;
+  transition: opacity 1200ms cubic-bezier(0.37, 0, 0.63, 1) 1300ms;
+  will-change: opacity;
+}
+
+.portfolio-stage-reveal--visible {
+  opacity: 1;
+}
+
+.portfolio-stage-reveal--settled {
+  opacity: 1;
+  will-change: auto;
+}
+
+/* Wave 0: Ambient purple glow & 3D character emerge FIRST out of the dark portal */
+.hero-backdrop-bloom {
+  opacity: 0;
+  transform: scale(1.1);
+  transition: opacity 1900ms cubic-bezier(0.22, 1, 0.36, 1) 1350ms,
+    transform 2200ms cubic-bezier(0.22, 1, 0.36, 1) 1350ms;
+}
+
+.hero-backdrop-bloom--entered {
+  opacity: 0.95;
+  transform: scale(1);
+}
+
+.hero-model-enter {
+  opacity: 0;
+  transform: translate3d(0, 64px, 0) scale(0.9);
+  transform-origin: center 72%;
+  transition: opacity 1800ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms,
+    transform 2100ms cubic-bezier(0.22, 1, 0.36, 1) 1450ms;
+}
+
+.hero-model-enter--entered {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.hero-nav-enter {
+  opacity: 0;
+  transform: translate3d(0, -18px, 0);
+  transition: opacity 1250ms cubic-bezier(0.22, 1, 0.36, 1) 1750ms,
+    transform 1300ms cubic-bezier(0.22, 1, 0.36, 1) 1750ms;
+}
+
+.hero-nav-enter--entered {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Waves 1-3: Individual hero text blocks rise slowly one after another with soft unblur */
+.hero-text-enter {
+  opacity: 0;
+  transform: translate3d(0, 38px, 0);
+  filter: blur(6px);
+  transition: opacity 1200ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 2300ms),
+    transform 1350ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 2300ms),
+    filter 1150ms cubic-bezier(0.22, 1, 0.36, 1) var(--hero-delay, 2300ms);
+}
+
+.hero-text-enter--entered {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  filter: blur(0px);
+}
+
+.hero-instant {
+  transition: none !important;
+  transition-delay: 0ms !important;
+  filter: none !important;
+}
+
+/* Spark glow for timeline leading orb */
+@keyframes spark-breathe {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.22);
+    opacity: 1;
+  }
+}
+
+.spark-orb-pulse {
+  animation: spark-breathe 1.8s ease-in-out infinite;
+}
+
+/* Gradient button with center-out color inversion on hover */
+.btn-gradient-center {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background-image: linear-gradient(125deg, #5b21b6 0%, #7c3aed 48%, #a855f7 100%);
+  color: #f5f3ff;
+  border: 1px solid rgba(216, 180, 254, 0.45);
+  box-shadow: 0 8px 26px -10px rgba(124, 58, 237, 0.65);
+  transition: color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-gradient-center::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background-image: linear-gradient(135deg, #f5f3ff 0%, #e9d5ff 50%, #c4b5fd 100%);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-gradient-center:hover::before,
+.btn-gradient-center:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+.btn-gradient-center:hover,
+.btn-gradient-center:focus-visible {
+  color: #0b0518;
+  border-color: rgba(245, 243, 255, 0.9);
+  box-shadow: 0 10px 32px -8px rgba(196, 181, 253, 0.72);
+}
+
+/* Inverted secondary gradient button (dark-to-violet flooding from center) */
+.btn-gradient-dark-center {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  background: rgba(11, 5, 24, 0.92);
+  color: #e9d5ff;
+  border: 1px solid rgba(168, 85, 247, 0.45);
+  transition: color 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-gradient-dark-center::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 155%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background-image: linear-gradient(135deg, #6d28d9 0%, #9333ea 55%, #c084fc 100%);
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: -1;
+}
+
+.btn-gradient-dark-center:hover::before,
+.btn-gradient-dark-center:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1.18);
+}
+
+.btn-gradient-dark-center:hover,
+.btn-gradient-dark-center:focus-visible {
+  color: #ffffff;
+  border-color: rgba(233, 213, 255, 0.75);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee-left,
+  .animate-marquee-right,
+  .spark-orb-pulse,
+  .pill-cursor-blink {
+    animation: none;
+  }
+  .preloader-pill-portal--exit,
+  .preloader-pill-wrap--exit,
+  .preloader-pill-halo--exit {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .preloader-overlay-fade,
+  .portfolio-stage-reveal,
+  .hero-backdrop-bloom,
+  .hero-nav-enter,
+  .hero-model-enter,
+  .hero-text-enter {
+    transition-duration: 450ms;
+    transition-delay: 0ms;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Print stylesheet for Resume modal */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #printable-resume,
+  #printable-resume * {
+    visibility: visible;
+  }
+  #printable-resume {
+    position: absolute;
+    inset: 0;
+    background: #ffffff !important;
+    color: #111827 !important;
+    padding: 24px !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  #printable-resume a {
+    color: #111827 !important;
+    text-decoration: underline !important;
+  }
+}

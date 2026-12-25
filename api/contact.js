@@ -62,15 +62,24 @@ export default async function handler(req, res) {
       })
     });
 
-    const result = await response.json();
+    const responseText = await response.text();
 
-    if (!response.ok || !result.success) {
-      return res.status(502).json({
-        success: false,
-        message: result.message || 'Email delivery failed.'
-      });
-    }
+let result;
 
+try {
+  result = JSON.parse(responseText);
+} catch {
+  result = { message: responseText };
+}
+
+if (!response.ok || !result.success) {
+  console.error('Web3Forms error:', response.status, result.message);
+
+  return res.status(502).json({
+    success: false,
+    message: result.message || `Web3Forms returned HTTP ${response.status}.`
+  });
+}
     return res.status(200).json({
       success: true,
       message: 'Message sent successfully.'
